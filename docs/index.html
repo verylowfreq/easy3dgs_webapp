@@ -81,10 +81,13 @@
       <button id="saveBat" class="button plain">.bat を保存</button>
     </div>
     <p class="hint">スマホで見ているなら、リンクを自分に送って PC で開くのが簡単です。Windows が警告を出したら、メモ帳で中身を確かめてから実行してください。</p>
+    <h3>生成したコマンド（PowerShell 用）</h3>
+    <pre id="allCommands" class="wrapped" tabindex="0" aria-label="生成したコマンド"></pre>
+    <button id="copyAll" class="button plain">まとめてコピー</button>
+    <label class="field">spirula.exe の場所<input id="exePath" placeholder="C:\spirula\spirula.exe" spellcheck="false" autocapitalize="off"></label>
+    <label class="field">動画の場所<input id="videoPath" placeholder="C:\動画\movie.mov" spellcheck="false" autocapitalize="off"></label>
     <details id="commands">
-      <summary>コマンドを 1 つずつ見る（PowerShell 用）</summary>
-      <label class="field">spirula.exe の場所<input id="exePath" placeholder="C:\spirula\spirula.exe" spellcheck="false" autocapitalize="off"></label>
-      <label class="field">動画の場所<input id="videoPath" placeholder="C:\動画\movie.mov" spellcheck="false" autocapitalize="off"></label>
+      <summary>1 つずつ説明付きで見る</summary>
       <ol id="steps"></ol>
     </details>
   </div>

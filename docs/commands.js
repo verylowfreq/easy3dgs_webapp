@@ -64,6 +64,9 @@ export function commandList(state, exePath, videoPath) {
   return list;
 }
 
+/** The same steps as one block of text, each under a comment line. */
+export const commandText = steps => steps.map((s, i) => `# ${i + 1}. ${s.title}\n${s.command}`).join('\n\n');
+
 // Inside a .bat, % starts a variable. Our own variables are written as %NAME%, so only literal text is escaped.
 const batText = t => t.replace(/%/g, '%%');
 const batArg = a => (/^[A-Za-z0-9._\-]+$/.test(a) ? a : `"${a}"`);

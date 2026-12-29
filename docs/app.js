@@ -1,5 +1,5 @@
 import { VERSION, DOWNLOAD_URL, trainNumbers } from './spirula-2026.12.15.js';
-import { DEFAULTS, toHash, fromHash, commandList, batFile, batName } from './commands.js';
+import { DEFAULTS, toHash, fromHash, commandList, commandText, batFile, batName } from './commands.js';
 import { buildPrompt, measureLines, readAdvice, zipTexts } from './advice.js';
 import { analyze } from './analyze.js';
 import { makeZip } from './zip.js';
@@ -58,7 +58,9 @@ function render() {
 }
 
 function renderSteps() {
-  $('steps').replaceChildren(...commandList(state, $('exePath').value, $('videoPath').value).map(step => {
+  const steps = commandList(state, $('exePath').value, $('videoPath').value);
+  $('allCommands').textContent = commandText(steps);
+  $('steps').replaceChildren(...steps.map(step => {
     const li = document.createElement('li');
     const h = document.createElement('h3'), about = document.createElement('small'), pre = document.createElement('pre'), copy = document.createElement('button');
     h.textContent = step.title; about.textContent = step.about; pre.textContent = step.command;
@@ -188,6 +190,7 @@ $('sendLink').onclick = async () => {
   try { await navigator.share(data); }
   catch (error) { if (error.name !== 'AbortError') copyText(location.href, 'リンクをコピーしました'); }
 };
+$('copyAll').onclick = () => copyText($('allCommands').textContent, 'コマンドをまとめてコピーしました');
 $('saveBat').onclick = () => {
   save(new Blob([batFile(state, $('exePath').value)], { type: 'application/octet-stream' }), batName(state));
   toast('.bat を保存しました');

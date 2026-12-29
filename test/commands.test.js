@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULTS, PRESETS, QUALITIES, toHash, fromHash, commandList, batFile } from '../docs/commands.js';
+import { DEFAULTS, PRESETS, QUALITIES, toHash, fromHash, commandList, commandText, batFile } from '../docs/commands.js';
 
 const all = PRESETS.flatMap(p => QUALITIES.map(q => ({ ...DEFAULTS[p], quality: q })));
 
@@ -47,4 +47,12 @@ test("the sky is converted only when it is made", () => {
   assert.doesNotMatch(batFile(DEFAULTS.street), /sky\.png/);
   const last = commandList(DEFAULTS.open, "", "C:\\it's.mov").at(-1).command;
   assert.ok(last.includes("'C:\\it''s_3dgs\\sky.png'"), last);
+});
+
+test('the combined text holds every command in order', () => {
+  for (const s of all) {
+    const steps = commandList(s, '', ''), text = commandText(steps);
+    let at = -1;
+    for (const { command } of steps) { const i = text.indexOf(command); assert.ok(i > at); at = i; }
+  }
 });

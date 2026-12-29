@@ -72,3 +72,5 @@ pre{overflow-x:auto;margin:8px 0;padding:12px 14px;border-radius:8px;background:
 footer{background:var(--dark);color:#d9dbe0;font-size:14px}
 #toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:90vw;padding:12px 18px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;visibility:hidden}
 #toast.on{visibility:visible}
+h3{font-size:18px;margin:28px 0 8px}
+.wrapped{white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:visible;margin-bottom:12px}
