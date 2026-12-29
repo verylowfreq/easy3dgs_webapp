@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>かんたん3DGS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="description" content="スマホ動画から 3DGS を作るための、Spirula Studio のコマンドを組み立てるページ（試作）">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; media-src blob:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23ffd21f'/%3E%3Ccircle cx='8' cy='8' r='4' fill='%2316181d'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band hero">
+  <div class="wrap">
+    <div class="intro">
+      <h1>かんたん3DGS</h1>
+      <p>どこを撮るか選ぶだけで、動画を 3D にする PC 用ファイルができます。</p>
+      <div id="presets" class="choices" role="radiogroup" aria-label="撮る場所"></div>
+    </div>
+    <div id="guide" aria-live="polite"></div>
+  </div>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap">
+    <h2>仕上がりを選ぶ</h2>
+    <div id="qualities" class="choices three" role="radiogroup" aria-label="仕上がり"></div>
+    <label class="switch"><input type="checkbox" id="mask"><span><b>人と車を隠す</b><small>写り込んだ人や車を、3D に残さない</small></span></label>
+    <p id="maskNote" class="note" hidden>動く人はぼやけた影になって残ります。通行人が見分けられる形で残ることもあるので、配布や配信に使うなら ON にしてください。</p>
+    <label class="switch"><input type="checkbox" id="skybox"><span><b>空を別に作る</b><small>空が広く写る場所向け</small></span></label>
+    <p id="skyNote" class="note" hidden>空は SPZ や PLY には入らず、run フォルダーの background.webp に保存されます。</p>
+    <label class="field">動画のコマ数（fps）
+      <select id="fps"><option value="30">30（ふつうのスマホ動画）</option><option value="60">60</option></select>
+    </label>
+  </div>
+</section>
+
+<section class="band ai">
+  <div class="wrap">
+    <h2>迷ったら、自分の AI に聞く</h2>
+    <p>動画からコマと計測値を取り出し、ChatGPT・Claude・Gemini などに渡す相談セットを作ります。なくても作れます。</p>
+    <p><b>動画はこの端末の中だけで読みます。</b>このページからはどこにも送りません。AI に渡すコマには、通行人が写っていないか確かめてください。</p>
+    <label class="button" for="video">動画を選ぶ</label>
+    <input type="file" id="video" accept="video/*" class="file">
+    <div id="work" hidden><progress id="progress" max="1" value="0"></progress><p id="workText"></p></div>
+    <p id="videoError" class="note" role="alert" hidden></p>
+    <div id="pack" hidden>
+      <div id="sheets"></div>
+      <ul id="metrics"></ul>
+      <div class="row">
+        <button id="share" class="button">画像と質問を共有</button>
+        <button id="copyPrompt" class="button plain">質問をコピー</button>
+        <button id="saveSheets" class="button plain">画像を保存</button>
+      </div>
+      <p class="hint">共有先に画像しか届かないことがあります。質問もコピーしておくので、続けて貼り付けてください。</p>
+      <details><summary>質問の文を見る</summary><textarea id="prompt" rows="12" readonly aria-label="質問の文"></textarea></details>
+    </div>
+    <label class="field" for="answer">AI の答えを貼る</label>
+    <textarea id="answer" rows="5" placeholder='{ "preset": "street", … }' spellcheck="false"></textarea>
+    <button id="apply" class="button">答えを設定に使う</button>
+    <div id="advice" role="status"></div>
+  </div>
+</section>
+
+<section class="band get">
+  <div class="wrap">
+    <h2>PC で動かす</h2>
+    <p id="summary"></p>
+    <ol class="how">
+      <li>Windows の PC に <a id="download" rel="noopener">Spirula Studio <span id="version"></span></a> を用意して、ZIP を展開する</li>
+      <li>下の .bat を、spirula.exe と同じフォルダーに置く</li>
+      <li>動画を .bat のアイコンにドラッグ＆ドロップする</li>
+    </ol>
+    <p>動画の隣にできる「動画名_3dgs」フォルダーに、scene.spz と scene.ply が入ります。</p>
+    <div class="row">
+      <button id="sendLink" class="button">設定を PC に送る</button>
+      <button id="saveBat" class="button plain">.bat を保存</button>
+    </div>
+    <p class="hint">スマホで見ているなら、リンクを自分に送って PC で開くのが簡単です。Windows が警告を出したら、メモ帳で中身を確かめてから実行してください。</p>
+    <details id="commands">
+      <summary>コマンドを 1 つずつ見る（PowerShell 用）</summary>
+      <label class="field">spirula.exe の場所<input id="exePath" placeholder="C:\spirula\spirula.exe" spellcheck="false" autocapitalize="off"></label>
+      <label class="field">動画の場所<input id="videoPath" placeholder="C:\動画\movie.mov" spellcheck="false" autocapitalize="off"></label>
+      <ol id="steps"></ol>
+    </details>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <p>試作版です。Spirula Studio（GPL-3.0）の公式ページではありません。設定の値は調整中で、撮り方や PC によってはうまく作れないことがあります。</p>
+  </div>
+</footer>
+<div id="toast" role="status"></div>
+<noscript>このページには JavaScript が必要です。</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

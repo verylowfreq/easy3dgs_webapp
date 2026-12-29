@@ -1,0 +1,6 @@
+{
+  "name": "easy3dgs_webapp",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test" }
+}
