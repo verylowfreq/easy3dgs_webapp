@@ -34,6 +34,11 @@ const clean = path => path.trim().replace(/^"(.*)"$/, '$1').replace(/[\r\n"]/g, 
 
 const psArg = a => (/^[A-Za-z0-9._\-]+$/.test(a) ? a : `'${a.replace(/['\u2018\u2019]/g, m => m + m)}'`);
 
+// WebP to PNG with what Windows ships. `from` and `to` are PowerShell expressions.
+const skyToPng = (from, to) => "$ErrorActionPreference='Stop'; Add-Type -AssemblyName PresentationCore; " +
+  `$r=[IO.File]::OpenRead(${from}); $f=[Windows.Media.Imaging.BitmapFrame]::Create($r,'PreservePixelFormat','OnLoad'); $r.Close(); ` +
+  `$e=New-Object Windows.Media.Imaging.PngBitmapEncoder; $e.Frames.Add($f); $w=[IO.File]::Create(${to}); $e.Save($w); $w.Close()`;
+
 /** The steps one by one, for PowerShell. */
 export function commandList(state, exePath, videoPath) {
   const exe = clean(exePath) || 'spirula.exe';
@@ -51,7 +56,12 @@ export function commandList(state, exePath, videoPath) {
     ['SPZ に書き出す', '小さくて配りやすい形式', S.exportArgs(out, `${out}\\scene.spz`)],
     ['PLY に書き出す', 'ほかのソフトで編集しやすい形式', S.exportArgs(out, `${out}\\scene.ply`)],
   ];
-  return steps.map(([title, about, args]) => ({ title, about, command: line(args) }));
+  const list = steps.map(([title, about, args]) => ({ title, about, command: line(args) }));
+  if (state.skybox) {
+    const quoted = p => `'${p.replace(/['\u2018\u2019]/g, m => m + m)}'`;
+    list.push({ title: '空を PNG にする', about: '360° の背景画像として使える', command: skyToPng(quoted(S.skyFile(out)), quoted(`${out}\\sky.png`)) });
+  }
+  return list;
 }
 
 // Inside a .bat, % starts a variable. Our own variables are written as %NAME%, so only literal text is escaped.
@@ -146,6 +156,11 @@ export function batFile(state, exePath = '') {
     run(S.exportArgs('%OUT%', '%OUT%\\scene.ply')),
     'if errorlevel 1 goto :failed',
     'echo.',
+    ...(state.skybox ? [
+      `set "SKY=${S.skyFile('%OUT%')}"`,
+      `powershell -NoProfile -Command "${skyToPng('$env:SKY', "($env:OUT+'\\sky.png')")}"`,
+      'if errorlevel 1 (echo 空を PNG に変換できませんでした。run フォルダーの background.webp を使ってください。) else echo 空は sky.png に保存しました。',
+    ] : []),
     'echo できました。scene.spz と scene.ply を次のフォルダーに保存しました。',
     'echo "%OUT%"',
     'start "" "%OUT%"',

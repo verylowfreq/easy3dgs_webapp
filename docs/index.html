@@ -30,7 +30,7 @@
     <label class="switch"><input type="checkbox" id="mask"><span><b>人と車を隠す</b><small>写り込んだ人や車を、3D に残さない</small></span></label>
     <p id="maskNote" class="note" hidden>動く人はぼやけた影になって残ります。通行人が見分けられる形で残ることもあるので、配布や配信に使うなら ON にしてください。</p>
     <label class="switch"><input type="checkbox" id="skybox"><span><b>空を別に作る</b><small>空が広く写る場所向け</small></span></label>
-    <p id="skyNote" class="note" hidden>空は SPZ や PLY には入らず、run フォルダーの background.webp に保存されます。</p>
+    <p id="skyNote" class="note" hidden>空は SPZ や PLY には入らず、360° の背景画像（sky.png、8bit で HDR ではありません）として別に保存されます。背景に 360° 画像を使えるソフトで、3DGS と一緒に読み込んでください。</p>
     <label class="field">動画のコマ数（fps）
       <select id="fps"><option value="30">30（ふつうのスマホ動画）</option><option value="60">60</option></select>
     </label>

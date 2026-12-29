@@ -41,3 +41,10 @@ test('text typed as the exe path cannot add lines or variables to the bat file',
   const bat = batFile(DEFAULTS.room, 'C:\\100%PATH%\\a.exe"\r\ndel x');
   assert.ok(bat.includes('set "SPIRULA=C:\\100%%PATH%%\\a.exedel x"'));
 });
+
+test("the sky is converted only when it is made", () => {
+  assert.match(batFile(DEFAULTS.open), /sky\.png/);
+  assert.doesNotMatch(batFile(DEFAULTS.street), /sky\.png/);
+  const last = commandList(DEFAULTS.open, "", "C:\\it's.mov").at(-1).command;
+  assert.ok(last.includes("'C:\\it''s_3dgs\\sky.png'"), last);
+});

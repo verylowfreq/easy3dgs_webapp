@@ -59,4 +59,8 @@ export function trainArgs(state, ws, outDir) {
   return args;
 }
 
-export const exportArgs = (outDir, file) => [...LANG, 'export', `${outDir}\\run`, file, '--y-up', '0'];
+// 1 = the usual orientation of splat files; 0 keeps Spirula's Z-up frame and other apps show the ground as a wall
+// The learned sky. It is always an 8-bit WebP, whatever extension `spirula export-bg` is given.
+export const skyFile = outDir => `${outDir}\\run\\background.webp`;
+
+export const exportArgs = (outDir, file) => [...LANG, 'export', `${outDir}\\run`, file, '--y-up', '1'];
