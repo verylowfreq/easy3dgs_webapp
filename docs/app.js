@@ -1,7 +1,8 @@
 import { VERSION, DOWNLOAD_URL, trainNumbers } from './spirula-2026.12.15.js';
 import { DEFAULTS, toHash, fromHash, commandList, batFile, batName } from './commands.js';
-import { buildPrompt, measureLines, readAdvice } from './advice.js';
+import { buildPrompt, measureLines, readAdvice, zipTexts } from './advice.js';
 import { analyze } from './analyze.js';
+import { makeZip } from './zip.js';
 
 const $ = id => document.getElementById(id);
 
@@ -32,7 +33,7 @@ const PLACES = {
 const QUALITY = { fast: ['はやい', 'まず試す'], balanced: ['ふつう', 'おすすめ'], high: ['きれい', '長く待てるとき'] };
 
 let state = fromHash(location.hash);
-let sheets = [];
+let sheets = [], pack = null;
 let running = null;
 
 function radios(host, name, items, onPick) {
@@ -123,6 +124,7 @@ $('video').onchange = async e => {
     $('sheets').querySelectorAll('img').forEach(i => URL.revokeObjectURL(i.src));
     $('sheets').replaceChildren(...sheets.map((f, i) => Object.assign(new Image(), { src: URL.createObjectURL(f), alt: `動画のコマ ${i + 1} 枚目` })));
     $('metrics').replaceChildren(...measureLines(result.metrics).map(t => Object.assign(document.createElement('li'), { textContent: t })));
+    pack = result;
     $('prompt').value = buildPrompt(result.metrics, result.frames);
     $('pack').hidden = false;
   } catch (error) {
@@ -136,6 +138,16 @@ $('video').onchange = async e => {
 };
 $('copyPrompt').onclick = () => copyText($('prompt').value, '質問をコピーしました');
 $('saveSheets').onclick = () => sheets.forEach((f, i) => setTimeout(() => save(f, f.name), i * 400));
+// sharing files works well from phones; on a PC the ZIP takes its place
+const touch = matchMedia('(pointer: coarse)').matches;
+$('share').hidden = $('shareHint').hidden = !touch;
+$('saveZip').classList.toggle('plain', touch);
+$('saveZip').onclick = async () => {
+  const images = await Promise.all(sheets.map(async f => ({ name: f.name, data: new Uint8Array(await f.arrayBuffer()) })));
+  const zip = makeZip([...zipTexts(pack.metrics, pack.frames, images.map(i => i.name)), ...images]);
+  save(new Blob([zip], { type: 'application/zip' }), '3dgs_ai_consult.zip');
+  toast('ZIP を保存しました。AI のチャットに送ってください');
+};
 $('share').onclick = async () => {
   const data = { files: sheets, text: $('prompt').value };
   if (!navigator.canShare?.(data)) { toast('このブラウザーは画像の共有に対応していません。保存とコピーを使ってください'); return; }

@@ -51,10 +51,12 @@
       <ul id="metrics"></ul>
       <div class="row">
         <button id="share" class="button">画像と質問を共有</button>
+        <button id="saveZip" class="button">ZIP を保存</button>
         <button id="copyPrompt" class="button plain">質問をコピー</button>
         <button id="saveSheets" class="button plain">画像を保存</button>
       </div>
-      <p class="hint">共有先に画像しか届かないことがあります。質問もコピーしておくので、続けて貼り付けてください。</p>
+      <p class="hint" id="shareHint">共有先に画像しか届かないことがあります。質問もコピーしておくので、続けて貼り付けてください。</p>
+      <p class="hint" id="zipHint">ZIP には質問も画像も入っています。AI のチャットに ZIP だけを送ってください。ZIP を開けない AI には、画像と質問を別々に渡してください。</p>
       <details><summary>質問の文を見る</summary><textarea id="prompt" rows="12" readonly aria-label="質問の文"></textarea></details>
     </div>
     <label class="field" for="answer">AI の答えを貼る</label>

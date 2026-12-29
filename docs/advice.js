@@ -41,6 +41,27 @@ ${measureLines(m).map(l => '- ' + l).join('\n')}
 }`;
 }
 
+/** What the ZIP tells an AI that was handed nothing else. ASCII names; the instructions come first in the listing. */
+export function zipTexts(m, frameCount, sheetNames) {
+  return [
+    { name: '00_README_FIRST.md', data: `# この ZIP を受け取った AI へ
+
+ユーザーは、この ZIP の内容をもとに 3DGS の設定を選んでほしいと思っています。ZIP だけが送られてきた場合も、確認の質問はせずに次の順で進めてください。
+
+1. ZIP を展開し、画像 ${sheetNames.join('、')} をすべて開いて、目で見て確かめる
+2. 下の「依頼」に従って設定を選ぶ
+3. 答えは JSON だけを、コピーしやすいようにコードブロックで出す
+
+画像を開けない場合は、見たふりをせず、「画像を直接添付してください」とだけ答えてください。
+
+# 依頼
+
+${buildPrompt(m, frameCount)}
+` },
+    { name: 'metrics.json', data: JSON.stringify(m, null, 2) },
+  ];
+}
+
 /** The first {...} in the text that parses as a JSON object, or null. */
 export function findJson(text) {
   for (let i = text.indexOf('{'); i >= 0; i = text.indexOf('{', i + 1)) {
