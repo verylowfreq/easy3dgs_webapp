@@ -19,6 +19,17 @@ small,.hint{font-size:14px;color:var(--soft)}
 #guide svg{display:block;width:100%;height:auto;border-radius:12px;background:#2b2e36}
 #guide ul{margin:14px 0 0;padding-left:1.3em}
 #guide li{margin-bottom:4px}
+.guide-route{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-top:12px}
+#guideRoute{background:transparent;border-color:var(--dark);color:var(--dark)}
+#guideRouteStage{font-size:14px;font-weight:700}
+#guide .route-extra{stroke:#90dbff}
+#guide .route-marker{fill:var(--yellow);stroke:#16181d;stroke-width:3}
+#guide svg.route-playing>.see,#guide svg.route-playing>.cam{visibility:hidden}
+#guidePlayer{margin-top:14px}
+#guidePlay{background:var(--dark);border-color:var(--dark);color:#fff}
+#guideStatus{margin:8px 0 0}
+#guideStatus:empty{display:none}
+#guidePlayer video{display:block;width:100%;aspect-ratio:16/9;border-radius:12px;background:var(--dark)}
 svg text{font:700 15px sans-serif;fill:#fff}
 svg .onlit{fill:var(--dark)}
 .path{fill:none;stroke:var(--yellow);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}

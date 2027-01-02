@@ -12,29 +12,157 @@ const PLACES = {
     alt: 'お部屋を上から見た図。壁沿いに、高さを変えて2周する',
     draw: `<rect x="60" y="30" width="480" height="260" class="wall"/><rect x="74" y="44" width="452" height="232" class="floor"/>
       <rect x="230" y="125" width="140" height="70" rx="6" class="lit"/><text x="300" y="166" text-anchor="middle" class="onlit">テーブル</text>
-      <path class="see" d="M300 245 L215 60 L385 60Z"/><rect class="path" x="115" y="78" width="370" height="167" rx="40"/>
+      <path class="see" d="M300 245 L215 60 L385 60Z"/><path class="path" data-route="main" d="M300 245H155Q115 245 115 205V118Q115 78 155 78H445Q485 78 485 118V205Q485 245 445 245Z"/>
       <circle class="cam" cx="300" cy="245" r="11"/><text x="320" y="268">ここから 1 周、高さを変えて 2 周目</text>` },
   street: { name: '路上ライブ', about: '壁・シャッター前',
-    tips: ['壁から 3〜5m 離れて、左右に弧を描くように歩いて往復する', 'カメラは演者が立つ場所に向け続ける', '立ち止まって首だけ振らない'],
-    alt: 'シャッターの前を上から見た図。3〜5メートル離れて、弧を描いて往復する',
+    tips: ['壁から 3〜5m ほど離れ、弧を描いて歩く', '帰りは壁から少し離れ、カメラは演者が立つ場所に向け続ける'],
+    alt: 'シャッター前の平面図。弧を描いて歩き、帰りは壁から少し離れる',
     draw: `<rect y="70" width="600" height="250" class="floor"/><rect width="600" height="60" class="wall"/><rect x="170" y="44" width="260" height="22" class="lit"/>
-      <text x="300" y="34" text-anchor="middle">シャッター</text><path class="see" d="M300 262 L180 66 L420 66Z"/>
+      <text x="300" y="34" text-anchor="middle">シャッター</text><path class="see" d="M99 153 L135 65 L315 89Z"/>
       <circle cx="300" cy="104" r="15" class="lit"/><text x="324" y="110">立つ場所</text>
-      <path class="path" d="M70 170 Q300 354 530 170"/><path class="path" d="M88 166 L68 167 L68 188 M512 166 L532 167 L532 188"/>
-      <circle class="cam" cx="300" cy="262" r="11"/><path d="M250 74 V244" stroke="#fff" stroke-width="2" stroke-dasharray="5 6"/><text x="242" y="186" text-anchor="end">3〜5m</text><text x="300" y="302" text-anchor="middle">弧を描いて往復</text>` },
+      <path class="path" data-route="main" d="M99 153 Q300 310 501 153"/><path class="path route-extra" data-route="extra" d="M501 153 C480 238 267 359 80 183"/>
+      <circle class="cam" cx="99" cy="153" r="11"/><text x="300" y="302" text-anchor="middle">水色の線を通って戻る</text>` },
   open: { name: '街並み', about: '広場・広い屋外',
-    tips: ['大きく 1 周して、最初の場所に戻る', '最後に、撮り始めの景色をもう一度写す', '空だけでなく、建物と地面も入れる'],
-    alt: '広場を上から見た図。大きく1周して撮り始めの場所に戻る',
+    tips: ['建物と地面を入れながら大きく 1 周する', '出発地点で撮り始めの景色をもう一度写す', '余裕があれば広場を斜めに横切る'],
+    alt: '広場の平面図。外周を1周したあと、水色のルートで広場を斜めに横切る',
     draw: `<rect width="600" height="320" class="floor"/><path class="wall" d="M0 0H170V46H0ZM190 0H400V38H190ZM420 0H600V50H420ZM0 70H46V210H0ZM552 74H600V240H552ZM0 282H200V320H0ZM400 282H600V320H400Z"/>
       <circle cx="300" cy="150" r="34" class="lit"/><text x="300" y="155" text-anchor="middle" class="onlit">広場</text>
-      <path class="see" d="M300 252 L196 40 L404 40Z"/><ellipse class="path" cx="300" cy="158" rx="212" ry="94"/>
-      <circle class="cam" cx="300" cy="252" r="11"/><text x="300" y="288" text-anchor="middle">始点に戻って閉じる</text>` },
+      <path class="see" d="M300 252 L196 40 L404 40Z"/><path class="path" data-route="main" d="M300 252 A212 94 0 1 1 300 64 A212 94 0 1 1 300 252"/><path class="path route-extra" data-route="extra" d="M300 252 L474 134"/>
+      <circle class="cam" cx="300" cy="252" r="11"/><text x="300" y="288" text-anchor="middle">出発地点に戻ってから横切る</text>` },
 };
 const QUALITY = { fast: ['はやい', 'まず試す'], balanced: ['ふつう', 'おすすめ'], high: ['きれい', '長く待てるとき'] };
 
 let state = fromHash(location.hash);
 let sheets = [], pack = null;
 let running = null;
+let guidePreset, guideVideo;
+let routeFrame = null;
+
+const ROUTE_STAGES = {
+  room: [
+    ['main', 3500, '1周目'],
+    ['main', 3500, '高さを変えて2周目'],
+  ],
+  street: [
+    ['main', 3200, '行き：演者が立つ場所を向いて進む'],
+    ['extra', 3200, '帰り：壁から少し離れる'],
+  ],
+  open: [
+    ['main', 4200, '外周を1周する'],
+    ['main', 850, '出発地点で撮り始めの景色を写す', true],
+    ['extra', 2400, '余裕があれば広場を横切る'],
+  ],
+};
+const ROUTE_TARGETS = { room: [300, 145], street: [300, 104], open: [300, 150] };
+
+function stopGuideRoute() {
+  if (routeFrame !== null) cancelAnimationFrame(routeFrame);
+  routeFrame = null;
+  $('guide').querySelector('.route-camera')?.remove();
+  $('guide').querySelector('svg')?.classList.remove('route-playing');
+  $('guideRoute').textContent = 'ルートを再生';
+  $('guideRouteStage').textContent = '';
+}
+
+function playGuideRoute() {
+  const svg = $('guide').querySelector('svg');
+  const button = $('guideRoute'), stageText = $('guideRouteStage');
+  const stages = ROUTE_STAGES[guidePreset].map(([route, duration, label, hold]) => {
+    const path = svg.querySelector(`[data-route="${route}"]`);
+    return { path, length: path.getTotalLength(), duration, label, hold };
+  });
+  const [targetX, targetY] = ROUTE_TARGETS[guidePreset];
+  const svgNS = svg.namespaceURI;
+  const camera = document.createElementNS(svgNS, 'g');
+  const angle = document.createElementNS(svgNS, 'path');
+  const marker = document.createElementNS(svgNS, 'circle');
+  camera.setAttribute('class', 'route-camera');
+  camera.setAttribute('aria-hidden', 'true');
+  angle.setAttribute('class', 'see');
+  marker.setAttribute('class', 'route-marker');
+  marker.setAttribute('r', '12');
+  camera.append(angle, marker);
+  svg.classList.add('route-playing');
+  svg.append(camera);
+  button.textContent = 'ルートを停止';
+  let index = 0;
+  let started;
+
+  function draw(now) {
+    started ??= now;
+    let stage = stages[index];
+    while (now - started >= stage.duration && index < stages.length - 1) {
+      started += stage.duration;
+      stage = stages[++index];
+    }
+    const progress = Math.min((now - started) / stage.duration, 1);
+    const point = stage.path.getPointAtLength(stage.length * (stage.hold ? 1 : progress));
+    const dx = targetX - point.x, dy = targetY - point.y;
+    const heading = Math.atan2(dy, dx) * 180 / Math.PI;
+    const reach = Math.max(55, Math.hypot(dx, dy) + 10);
+    const halfWidth = reach * 0.52;
+    camera.setAttribute('transform', `translate(${point.x} ${point.y}) rotate(${heading})`);
+    angle.setAttribute('d', `M0 0 L${reach} ${-halfWidth} L${reach} ${halfWidth}Z`);
+    if (stageText.textContent !== stage.label) stageText.textContent = stage.label;
+    if (progress === 1) {
+      routeFrame = null;
+      button.textContent = 'ルートをもう一度再生';
+      return;
+    }
+    routeFrame = requestAnimationFrame(draw);
+  }
+
+  draw(performance.now());
+}
+
+function clearGuideVideo() {
+  if (guideVideo) {
+    const video = guideVideo;
+    guideVideo = null;
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+    video.remove();
+  }
+  $('guidePlay').hidden = false;
+  $('guideStatus').textContent = '';
+}
+
+function playGuide() {
+  const button = $('guidePlay'), status = $('guideStatus');
+  const video = document.createElement('video');
+  guideVideo = video;
+  video.controls = true;
+  video.playsInline = true;
+  video.preload = 'none';
+  video.tabIndex = 0;
+  video.setAttribute('aria-label', `${PLACES[guidePreset].name}の撮影ガイド`);
+  const failed = () => {
+    if (guideVideo !== video) return;
+    const restoreFocus = document.activeElement === video;
+    clearGuideVideo();
+    status.textContent = '動画を再生できませんでした。再生ボタンで再試行できます。';
+    if (restoreFocus) button.focus();
+  };
+  video.addEventListener('error', failed, { once: true });
+  video.addEventListener('playing', () => {
+    if (guideVideo === video) status.textContent = '';
+  }, { once: true });
+  const moveFocus = document.activeElement === button;
+  button.hidden = true;
+  status.before(video);
+  status.textContent = '撮影ガイドを読み込んでいます';
+  video.src = `shooting-guides/${guidePreset}.mp4`;
+  video.play().catch(error => {
+    if (guideVideo !== video) return;
+    if (error.name === 'NotAllowedError') {
+      status.textContent = '動画プレーヤーの再生ボタンを押してください。';
+    } else {
+      failed();
+    }
+  });
+  if (moveFocus) video.focus();
+}
 
 function radios(host, name, items, onPick) {
   host.innerHTML = Object.entries(items).map(([id, [label, about]]) =>
@@ -46,7 +174,14 @@ function render() {
   const place = PLACES[state.preset], n = trainNumbers(state);
   document.querySelector(`[name=preset][value=${state.preset}]`).checked = true;
   document.querySelector(`[name=quality][value=${state.quality}]`).checked = true;
-  $('guide').innerHTML = `<svg viewBox="0 0 600 320" role="img" aria-label="${place.alt}">${place.draw}</svg><ul>${place.tips.map(t => `<li>${t}</li>`).join('')}</ul>`;
+  if (guidePreset !== state.preset) {
+    stopGuideRoute();
+    guidePreset = state.preset;
+    clearGuideVideo();
+    $('guide').innerHTML = `<svg viewBox="0 0 600 320" role="img" aria-label="${place.alt}">${place.draw}</svg><ul>${place.tips.map(t => `<li>${t}</li>`).join('')}</ul>`;
+    $('guidePlay').textContent = `${place.name}の撮影ガイドを再生（24秒）`;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) playGuideRoute();
+  }
   $('mask').checked = state.mask;
   $('skybox').checked = state.skybox;
   $('fps').value = state.fps;
@@ -95,6 +230,12 @@ function save(blob, name) {
 }
 
 // ---- choices
+$('guidePlay').onclick = playGuide;
+$('guideRoute').onclick = () => {
+  const wasPlaying = routeFrame !== null;
+  stopGuideRoute();
+  if (!wasPlaying) playGuideRoute();
+};
 radios($('presets'), 'preset', Object.fromEntries(Object.entries(PLACES).map(([k, v]) => [k, [v.name, v.about]])),
   p => change({ ...DEFAULTS[p], quality: state.quality, fps: state.fps }));
 radios($('qualities'), 'quality', QUALITY, quality => change({ quality }));

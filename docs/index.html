@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="description" content="スマホ動画から 3DGS を作るための、Spirula Studio のコマンドを組み立てるページ（試作）">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; media-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23ffd21f'/%3E%3Ccircle cx='8' cy='8' r='4' fill='%2316181d'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -18,7 +18,17 @@
       <p>どこを撮るか選ぶだけで、動画を 3D にする PC 用ファイルができます。</p>
       <div id="presets" class="choices" role="radiogroup" aria-label="撮る場所"></div>
     </div>
-    <div id="guide" aria-live="polite"></div>
+    <div>
+      <div id="guide" aria-live="polite"></div>
+      <div class="guide-route">
+        <button type="button" class="button" id="guideRoute">ルートを再生</button>
+        <span id="guideRouteStage"></span>
+      </div>
+      <div id="guidePlayer">
+        <button type="button" class="button" id="guidePlay">撮影ガイドを再生（24秒）</button>
+        <p id="guideStatus" role="status"></p>
+      </div>
+    </div>
   </div>
 </header>
 
